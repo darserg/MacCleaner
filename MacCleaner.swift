@@ -135,7 +135,7 @@ struct Row: View {
             }
             Spacer()
             Text(category.denied ? "?" : format(category.size)).monospacedDigit()
-            Toggle(category.id, isOn: $category.selected).toggleStyle(.switch).labelsHidden()
+            Toggle(category.id, isOn: $category.selected).toggleStyle(.checkbox).labelsHidden()
         }
         .padding(12)
         .glassEffect(category.selected ? .regular.tint(category.color.opacity(0.18)) : .regular,
