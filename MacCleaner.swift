@@ -1,14 +1,14 @@
-import SwiftUI
 import AppKit
+import SwiftUI
 
 // No @State or @Observable on purpose, so Command Line Tools are enough to build.
 
 struct Category: Identifiable {
-    let id: String          // also the title
+    let id: String  // also the title
     let detail: String
     let icon: String
     let color: Color
-    let paths: [String]     // relative to the home folder
+    let paths: [String]  // relative to the home folder
     var selected = true
     var size: Int64 = 0
     var denied = false
@@ -24,7 +24,8 @@ enum Disk {
         for path in paths {
             let root = fm.homeDirectoryForCurrentUser.appendingPathComponent(path)
             guard let attrs = try? fm.attributesOfItem(atPath: root.path),
-                  attrs[.type] as? FileAttributeType == .typeDirectory else { continue }
+                attrs[.type] as? FileAttributeType == .typeDirectory
+            else { continue }
             do {
                 let found = try fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
                 urls += found.filter { !$0.lastPathComponent.hasPrefix("com.apple.") }
@@ -63,12 +64,25 @@ func format(_ bytes: Int64) -> String {
 
 final class Model: ObservableObject {
     @Published var categories = [
-        Category(id: "App caches", detail: "Temporary files apps rebuild", icon: "square.stack.3d.up.fill", color: .blue, paths: ["Library/Caches"]),
-        Category(id: "Logs", detail: "Old diagnostic reports", icon: "doc.text.fill", color: .orange, paths: ["Library/Logs"]),
-        Category(id: "Xcode DerivedData", detail: "Build products and indexes", icon: "hammer.fill", color: .cyan, paths: ["Library/Developer/Xcode/DerivedData"]),
-        Category(id: "Cargo downloads", detail: "Crates, downloaded again when needed", icon: "shippingbox.fill", color: .brown, paths: [".cargo/registry/cache", ".cargo/registry/src"]),
-        Category(id: "npm cache", detail: "Downloaded packages", icon: "cube.fill", color: .red, paths: [".npm/_cacache"]),
-        Category(id: "Trash", detail: "Deleted files, gone for good", icon: "trash.fill", color: .gray, paths: [".Trash"], selected: false)
+        Category(
+            id: "App caches", detail: "Temporary files apps rebuild",
+            icon: "square.stack.3d.up.fill", color: .blue, paths: ["Library/Caches"]),
+        Category(
+            id: "Logs", detail: "Old diagnostic reports", icon: "doc.text.fill", color: .orange,
+            paths: ["Library/Logs"]),
+        Category(
+            id: "Xcode derived data", detail: "Build products and indexes", icon: "hammer.fill",
+            color: .cyan, paths: ["Library/Developer/Xcode/DerivedData"]),
+        Category(
+            id: "Cargo downloads", detail: "Crates, downloaded again when needed",
+            icon: "shippingbox.fill", color: .brown,
+            paths: [".cargo/registry/cache", ".cargo/registry/src"]),
+        Category(
+            id: "Npm cache", detail: "Downloaded packages", icon: "cube.fill", color: .red,
+            paths: [".npm/_cacache"]),
+        Category(
+            id: "Trash", detail: "Deleted files, gone for good", icon: "trash.fill", color: .gray,
+            paths: [".Trash"], selected: false),
     ]
     @Published var busy = false
     @Published var status = ""
@@ -91,7 +105,9 @@ final class Model: ObservableObject {
         DispatchQueue.global(qos: .userInitiated).async {
             var total: Int64 = 0
             for (i, c) in snapshot.enumerated() where !clean || c.selected {
-                DispatchQueue.main.async { self.status = (clean ? "Cleaning " : "Scanning ") + c.id }
+                DispatchQueue.main.async {
+                    self.status = (clean ? "Cleaning " : "Scanning ") + c.id
+                }
                 var result = Disk.measure(c.paths)
                 if clean {
                     let before = result.size
@@ -138,8 +154,10 @@ struct Row: View {
             Toggle(category.id, isOn: $category.selected).toggleStyle(.checkbox).labelsHidden()
         }
         .padding(12)
-        .glassEffect(category.selected ? .regular.tint(category.color.opacity(0.18)) : .regular,
-                     in: .rect(cornerRadius: 18))
+        .glassEffect(
+            category.selected ? .regular.tint(category.color.opacity(0.18)) : .regular,
+            in: .rect(cornerRadius: 18)
+        )
         .animation(.smooth, value: category.selected)
     }
 }
@@ -186,15 +204,18 @@ struct ContentView: View {
     private var backdrop: some View {
         ZStack {
             Color(nsColor: .windowBackgroundColor)
-            Circle().fill(.indigo.opacity(0.45)).frame(width: 340).blur(radius: 90).offset(x: -170, y: -230)
-            Circle().fill(.teal.opacity(0.40)).frame(width: 300).blur(radius: 90).offset(x: 180, y: 40)
-            Circle().fill(.pink.opacity(0.28)).frame(width: 280).blur(radius: 90).offset(x: -120, y: 260)
+            Circle().fill(.indigo.opacity(0.45)).frame(width: 340).blur(radius: 90).offset(
+                x: -170, y: -230)
+            Circle().fill(.teal.opacity(0.40)).frame(width: 300).blur(radius: 90).offset(
+                x: 180, y: 40)
+            Circle().fill(.pink.opacity(0.28)).frame(width: 280).blur(radius: 90).offset(
+                x: -120, y: 260)
         }
     }
 
     private var header: some View {
         VStack(spacing: 6) {
-            Image(systemName: model.freed == nil ? "sparkles" : "checkmark.circle.fill")
+            Image(systemName: model.freed == nil ? "trash" : "checkmark.circle.fill")
                 .font(.system(size: 30))
                 .foregroundStyle(model.freed == nil ? Color.indigo : Color.green)
             Text(format(model.freed ?? model.selectedSize))
@@ -204,8 +225,10 @@ struct ContentView: View {
                 .animation(.smooth, value: model.freed ?? model.selectedSize)
             HStack(spacing: 6) {
                 if model.busy { ProgressView().controlSize(.small) }
-                Text(model.busy ? model.status : (model.freed == nil ? "selected to clean" : "freed"))
-                    .foregroundStyle(.secondary)
+                Text(
+                    model.busy ? model.status : (model.freed == nil ? "selected to clean" : "freed")
+                )
+                .foregroundStyle(.secondary)
             }
             .frame(height: 20)
         }
